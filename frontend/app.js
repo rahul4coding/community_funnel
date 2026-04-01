@@ -3,6 +3,7 @@ const submitButton = document.querySelector("#submit-button");
 const statusMessage = document.querySelector("#form-status");
 const successCard = document.querySelector("#success-card");
 const revealElements = document.querySelectorAll(".reveal");
+const parallaxElements = document.querySelectorAll("[data-parallax]");
 const nameInput = form?.elements.namedItem("name");
 const phoneInput = form?.elements.namedItem("phone");
 const emailInput = form?.elements.namedItem("email");
@@ -44,7 +45,7 @@ const validateForm = (payload) => {
 
 const setLoading = (loading) => {
   submitButton.disabled = loading;
-  submitButton.textContent = loading ? "Submitting..." : "Join Community";
+  submitButton.textContent = loading ? "Submitting..." : "Join Club";
 };
 
 form?.addEventListener("submit", async (event) => {
@@ -125,3 +126,21 @@ const revealObserver = new IntersectionObserver(
 );
 
 revealElements.forEach((element) => revealObserver.observe(element));
+
+const updateParallax = () => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  parallaxElements.forEach((element, index) => {
+    const rect = element.getBoundingClientRect();
+    const distanceFromCenter = rect.top + rect.height / 2 - window.innerHeight / 2;
+    const offset = distanceFromCenter * -0.018 * (index % 2 === 0 ? 1 : 0.65);
+
+    element.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+  });
+};
+
+window.addEventListener("scroll", updateParallax, { passive: true });
+window.addEventListener("resize", updateParallax);
+updateParallax();

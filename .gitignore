@@ -4,5 +4,13 @@ node_modules/
 backend/.env
 backend/node_modules/
 *.log
+backend/backend-server*.log
+coverage/
+dist/
+build/
+.pytest_cache/
+__pycache__/
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db

@@ -1,8 +1,12 @@
 const express = require("express");
-const { submitUser } = require("../controllers/userController");
+const createSubmitUser = require("../controllers/userController");
 
-const router = express.Router();
+const createUserRoutes = (dependencies) => {
+  const router = express.Router();
 
-router.post("/submit", submitUser);
+  router.post("/submit", createSubmitUser(dependencies));
 
-module.exports = router;
+  return router;
+};
+
+module.exports = createUserRoutes;

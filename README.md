@@ -5,7 +5,7 @@ Production-ready lead funnel for a trading coach with:
 - a mobile-first landing page
 - form validation and conversion-focused UX
 - Node.js + Express API
-- MongoDB storage with duplicate phone protection
+- MariaDB storage with duplicate phone protection
 - WhatsApp redirect after successful registration
 
 ## Project Structure
@@ -20,10 +20,14 @@ Production-ready lead funnel for a trading coach with:
 /backend
   package.json
   .env.example
+  app.js
+  config.js
+  db/mariaDb.js
+  repositories/userRepository.js
   server.js
-  models/User.js
   routes/userRoutes.js
   controllers/userController.js
+  tests/app.test.js
 ```
 
 ## 1. Install Dependencies
@@ -37,18 +41,20 @@ npm install
 
 The frontend is static, so it does not need a package install.
 
-## 2. Setup MongoDB
+## 2. Setup MariaDB
 
 Use either:
 
-- MongoDB Atlas
-- local MongoDB instance
+- local MariaDB or MySQL server
+- managed MariaDB or MySQL database from your host
 
-Example local connection string:
+Create a database named:
 
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/rahul-community
+```sql
+CREATE DATABASE rahul_community;
 ```
+
+The app automatically creates the `users` table on startup.
 
 ## 3. Configure Environment Variables
 
@@ -63,7 +69,12 @@ Update the values in `backend/.env`:
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/rahul-community
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=rahul_community
+DB_CONNECTION_LIMIT=5
 FRONTEND_ORIGIN=http://127.0.0.1:5500
 WHATSAPP_GROUP_LINK=https://chat.whatsapp.com/replace-with-your-community-link
 WHATSAPP_NUMBER=919907762732
@@ -133,6 +144,21 @@ Using VS Code Live Server:
 
 Or any static file host.
 
+## 7. Run Tests
+
+```bash
+cd backend
+npm test
+```
+
+The test suite covers:
+
+- health route
+- successful lead creation
+- duplicate phone handling
+- phone validation
+- malformed JSON handling
+
 ## API Contract
 
 ### `POST /api/submit`
@@ -154,7 +180,7 @@ Success response:
 {
   "success": true,
   "message": "User registered successfully",
-  "whatsappRedirect": "https://wa.me/919907762732?text=Hi%20Rahul%2C%20I%20just%20joined%20your%20trading%20community."
+  "whatsappRedirect": "https://chat.whatsapp.com/your-real-community-link"
 }
 ```
 
@@ -166,6 +192,7 @@ For this project structure, the simplest Hostinger deployment is:
 
 - frontend on regular Hostinger web hosting as static files
 - backend on Hostinger Node.js Web App hosting
+- database on Hostinger MariaDB/MySQL
 
 This keeps the landing page fast and keeps the Express API isolated.
 
@@ -208,7 +235,12 @@ Entry file: server.js
 8. Add these environment variables in the deployment settings:
 
 - `PORT=5000`
-- `MONGODB_URI=your_mongodb_connection_string`
+- `DB_HOST=your_hostinger_db_host`
+- `DB_PORT=3306`
+- `DB_USER=your_db_user`
+- `DB_PASSWORD=your_db_password`
+- `DB_NAME=your_db_name`
+- `DB_CONNECTION_LIMIT=5`
 - `FRONTEND_ORIGIN=https://yourfrontenddomain.com`
 - `WHATSAPP_GROUP_LINK=https://chat.whatsapp.com/your-real-community-link`
 - `WHATSAPP_NUMBER=919907762732`
@@ -221,6 +253,13 @@ Entry file: server.js
 
 - `https://your-backend-domain.com/api/health`
 - `https://your-backend-domain.com/api/submit`
+
+### Database -> Hostinger MariaDB
+
+1. Create a new MySQL/MariaDB database from hPanel.
+2. Create a database user and password.
+3. Copy the host, database name, username, and password into the backend environment variables.
+4. Start the backend once so it creates the `users` table automatically.
 
 ### Hostinger domain setup
 
@@ -254,6 +293,6 @@ That approach works, but the current repo is optimized for separate frontend and
 - Duplicate phone numbers return success and still redirect to WhatsApp, which keeps the funnel friction low.
 - If `WHATSAPP_GROUP_LINK` is set, users are redirected straight to the WhatsApp community invite link after successful submission.
 - If `WHATSAPP_GROUP_LINK` is not set yet, the backend falls back to the direct `wa.me` chat link.
-- Inputs are trimmed and sanitized before writing to MongoDB.
+- Inputs are trimmed and sanitized before writing to MariaDB.
 - Rate limiting is applied to the submit route.
 - The frontend includes loading, success, and error states plus a sticky mobile CTA.
